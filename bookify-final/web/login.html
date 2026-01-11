@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Bookify – Login</title>
+    <link rel="stylesheet" href="login-style.css">
+</head>
+<body>
+
+<section class="login-section">
+    <h2>Login</h2>
+    <p>Autentificare pentru clienți și administratori (DEMO)</p>
+
+    <form action="#" onsubmit="fakeLogin(); return false;" class="login-form">
+        <input type="text" id="email" placeholder="Email" required>
+        <input type="password" id="pass" placeholder="Parola" required>
+
+        <select id="role">
+            <option value="CLIENT">Client</option>
+            <option value="ADMIN">Admin</option>
+        </select>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <!-- Buton "Am uitat parola" -->
+    <button type="button" class="link-btn" onclick="openForgotPassword()">
+        Am uitat parola
+    </button>
+    <p class="signup-link">Nu ai cont? <a href="signup.html">Înregistrează-te</a></p>
+
+    <p><a href="index.html">← Înapoi la pagina principală</a></p>
+</section>
+
+<!-- POPUP Resetare Parolă -->
+<div id="forgotModal" class="modal">
+    <div class="modal-content">
+        <h3>Resetare Parolă</h3>
+        <p>Introdu email-ul tău:</p>
+        <input type="text" id="resetEmail" placeholder="Email">
+        <button onclick="sendResetCode()">Trimite cod</button>
+        <button class="close-btn" onclick="closeForgotPassword()">Închide</button>
+        <p id="resetMessage"></p>
+    </div>
+</div>
+
+<script src="login.js"></script>
+
+</body>
+</html>

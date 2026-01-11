@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Bookify – Creare Cont</title>
+    <link rel="stylesheet" href="signup-style.css">
+</head>
+<body>
+
+<section class="signup-section">
+    <h2>Creare Cont</h2>
+    <p>Înregistrează-te pentru a începe să folosești Bookify (DEMO)</p>
+
+    <form action="#" onsubmit="fakeSignup(); return false;" class="signup-form">
+        <input type="text" id="fullName" placeholder="Nume complet" required>
+        <input type="email" id="signupEmail" placeholder="Email" required>
+        <input type="tel" id="phone" placeholder="Telefon (opțional)">
+        <input type="password" id="signupPass" placeholder="Parolă" required>
+        <input type="password" id="confirmPass" placeholder="Confirmă parola" required>
+
+        <select id="signupRole">
+            <option value="CLIENT">Client</option>
+            <option value="ADMIN">Administrator</option>
+        </select>
+
+        <div class="checkbox-container">
+            <input type="checkbox" id="terms" required>
+            <label for="terms">Accept <a href="#" onclick="showTerms(); return false;">termenii și condițiile</a></label>
+        </div>
+
+        <button type="submit">Crează cont</button>
+    </form>
+
+    <p class="login-link">Ai deja cont? <a href="login.html">Autentifică-te</a></p>
+
+    <p><a href="index.html">← Înapoi la pagina principală</a></p>
+</section>
+
+<!-- POPUP Termeni și Condiții -->
+<div id="termsModal" class="modal">
+    <div class="modal-content">
+        <h3>Termeni și Condiții</h3>
+        <div class="terms-content">
+            <p><strong>1. Acceptarea termenilor</strong></p>
+            <p>Prin utilizarea platformei Bookify, acceptați să respectați acești termeni și condiții.</p>
+
+            <p><strong>2. Utilizarea serviciului</strong></p>
+            <p>Bookify este o platformă demonstrativă pentru gestionarea programărilor. Funcționalitatea completă este disponibilă în aplicația Java.</p>
+
+            <p><strong>3. Confidențialitate</strong></p>
+            <p>Ne angajăm să protejăm datele dumneavoastră personale conform legislației în vigoare.</p>
+
+            <p><strong>4. Responsabilități</strong></p>
+            <p>Utilizatorii sunt responsabili pentru acuratețea informațiilor furnizate și pentru păstrarea confidențialității contului.</p>
+
+            <p><strong>5. Modificări</strong></p>
+            <p>Ne rezervăm dreptul de a modifica acești termeni în orice moment.</p>
+        </div>
+        <button class="close-btn" onclick="closeTerms()">Închide</button>
+    </div>
+</div>
+
+<script src="signup.js"></script>
+
+</body>
+</html>

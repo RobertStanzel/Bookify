@@ -1,0 +1,10 @@
+ro\bookify\database\UserDAO.class
+ro\bookify\model\Service.class
+ro\bookify\database\AppointmentDAO.class
+ro\bookify\server\BookifyServer.class
+ro\bookify\database\DatabaseManager.class
+ro\bookify\model\Appointment.class
+ro\bookify\model\Role.class
+ro\bookify\server\BookifyServer$SocketClientHandler.class
+ro\bookify\database\ServiceDAO.class
+ro\bookify\model\User.class
