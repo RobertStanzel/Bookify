@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Bookify - Client Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { font-size: 28px; }
+        .logout-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .logout-btn:hover { background: #f0f0f0; }
+        .content { padding: 30px; }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+        }
+        .section h2 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .service-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .service-card h3 { color: #333; margin-bottom: 10px; }
+        .service-card p { color: #666; margin: 5px 0; }
+        .booking-form {
+            display: grid;
+            gap: 15px;
+            max-width: 500px;
+        }
+        .booking-form label {
+            font-weight: 600;
+            color: #333;
+        }
+        .booking-form select,
+        .booking-form input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .btn:hover { background: #5568d3; }
+        .appointments-list {
+            margin-top: 15px;
+        }
+        .appointment-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .appointment-info { flex: 1; }
+        .appointment-info p { margin: 5px 0; }
+        .status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status.created { background: #fff3cd; color: #856404; }
+        .status.confirmed { background: #d1ecf1; color: #0c5460; }
+        .status.done { background: #d4edda; color: #155724; }
+        .status.cancelled { background: #f8d7da; color: #721c24; }
+        .cancel-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .cancel-btn:hover { background: #c82333; }
+        .loading { text-align: center; padding: 20px; color: #666; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>👤 Client Dashboard</h1>
+            <p id="welcomeText">Bine ai venit!</p>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="content">
+        <!-- Available Services -->
+        <div class="section">
+            <h2>📋 Servicii Disponibile</h2>
+            <div class="services-grid" id="servicesList">
+                <div class="loading">Se încarcă serviciile...</div>
+            </div>
+        </div>
+
+        <!-- Book Appointment -->
+        <div class="section">
+            <h2>📅 Programează o Întâlnire</h2>
+            <form class="booking-form" onsubmit="bookAppointment(event)">
+                <div>
+                    <label>Serviciu:</label>
+                    <select id="serviceSelect" required>
+                        <option value="">Selectează serviciu...</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Data:</label>
+                    <input type="date" id="dateInput" required>
+                </div>
+                <div>
+                    <label>Ora:</label>
+                    <select id="timeSelect" required>
+                        <option value="">Selectează ora...</option>
+                        <option value="09:00">09:00</option>
+                        <option value="10:00">10:00</option>
+                        <option value="11:00">11:00</option>
+                        <option value="12:00">12:00</option>
+                        <option value="13:00">13:00</option>
+                        <option value="14:00">14:00</option>
+                        <option value="15:00">15:00</option>
+                        <option value="16:00">16:00</option>
+                        <option value="17:00">17:00</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Programează</button>
+            </form>
+        </div>
+
+        <!-- My Appointments -->
+        <div class="section">
+            <h2>📆 Programările Mele</h2>
+            <div class="appointments-list" id="appointmentsList">
+                <div class="loading">Se încarcă programările...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:8080/api';
+    const userId = localStorage.getItem('userId');
+    const userName = localStorage.getItem('userName');
+
+    // Check if logged in
+    if (!userId) {
+        window.location.href = 'login.html';
+    }
+
+    document.getElementById('welcomeText').textContent = `Bine ai venit, ${userName}!`;
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dateInput').setAttribute('min', today);
+
+    // Load services
+    async function loadServices() {
+        try {
+            const response = await fetch(`${API_URL}/services`);
+            const services = await response.json();
+
+            const servicesList = document.getElementById('servicesList');
+            const serviceSelect = document.getElementById('serviceSelect');
+
+            if (services.length === 0) {
+                servicesList.innerHTML = '<p>Nu există servicii disponibile.</p>';
+                return;
+            }
+
+            servicesList.innerHTML = services.map(service => `
+                <div class="service-card">
+                    <h3>${service.name}</h3>
+                    <p>⏱️ Durată: ${service.durationMinutes} minute</p>
+                    <p>💰 Preț: ${service.price} RON</p>
+                </div>
+            `).join('');
+
+            serviceSelect.innerHTML = '<option value="">Selectează serviciu...</option>' +
+                services.map(s => `<option value="${s.id}">${s.name} - ${s.price} RON</option>`).join('');
+        } catch (error) {
+            console.error('Error loading services:', error);
+            document.getElementById('servicesList').innerHTML =
+                '<p style="color: red;">Eroare la încărcarea serviciilor</p>';
+        }
+    }
+
+    // Load appointments
+    async function loadAppointments() {
+        try {
+            const response = await fetch(`${API_URL}/appointments?userId=${userId}`);
+            const appointments = await response.json();
+
+            const appointmentsList = document.getElementById('appointmentsList');
+
+            if (appointments.length === 0) {
+                appointmentsList.innerHTML = '<p>Nu ai programări.</p>';
+                return;
+            }
+
+            // Get services for appointment details
+            const servicesResponse = await fetch(`${API_URL}/services`);
+            const services = await servicesResponse.json();
+
+            appointmentsList.innerHTML = appointments.map(apt => {
+                const service = services.find(s => s.id === apt.serviceId);
+                const date = new Date(apt.dateTime);
+                return `
+                    <div class="appointment-item">
+                        <div class="appointment-info">
+                            <p><strong>${service ? service.name : 'Serviciu necunoscut'}</strong></p>
+                            <p>📅 ${date.toLocaleDateString('ro-RO')} la ${date.toLocaleTimeString('ro-RO', {hour: '2-digit', minute:'2-digit'})}</p>
+                            <span class="status ${apt.status.toLowerCase()}">${apt.status}</span>
+                        </div>
+                        ${apt.status !== 'CANCELLED' && apt.status !== 'DONE' ?
+                            `<button class="cancel-btn" onclick="cancelAppointment(${apt.id})">Anulează</button>` :
+                            ''}
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error('Error loading appointments:', error);
+            document.getElementById('appointmentsList').innerHTML =
+                '<p style="color: red;">Eroare la încărcarea programărilor</p>';
+        }
+    }
+
+    // Book appointment
+    async function bookAppointment(event) {
+        event.preventDefault();
+
+        const serviceId = document.getElementById('serviceSelect').value;
+        const date = document.getElementById('dateInput').value;
+        const time = document.getElementById('timeSelect').value;
+
+        const dateTime = `${date}T${time}:00`;
+
+        try {
+            const response = await fetch(`${API_URL}/appointments`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, serviceId, dateTime })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('✅ Programare creată cu succes!');
+                document.querySelector('.booking-form').reset();
+                loadAppointments();
+            } else {
+                alert('❌ ' + (result.message || 'Eroare la crearea programării'));
+            }
+        } catch (error) {
+            console.error('Error booking appointment:', error);
+            alert('❌ Eroare de conexiune');
+        }
+    }
+
+    // Cancel appointment
+    async function cancelAppointment(appointmentId) {
+        if (!confirm('Ești sigur că vrei să anulezi această programare?')) return;
+
+        try {
+            const response = await fetch(`${API_URL}/appointments`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: appointmentId, status: 'CANCELLED' })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('✅ Programare anulată!');
+                loadAppointments();
+            } else {
+                alert('❌ Eroare la anularea programării');
+            }
+        } catch (error) {
+            console.error('Error cancelling appointment:', error);
+            alert('❌ Eroare de conexiune');
+        }
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = 'login.html';
+    }
+
+    // Load data on page load
+    loadServices();
+    loadAppointments();
+</script>
+</body>
+</html>
