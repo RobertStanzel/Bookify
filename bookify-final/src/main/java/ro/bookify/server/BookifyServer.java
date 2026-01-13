@@ -1,6 +1,10 @@
 package ro.bookify.server;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSerializer;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -15,11 +19,10 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Bookify Server - Integrated HTTP + Socket Server
- * 
+ *
  * Features:
  * - HTTP API for web frontend
  * - Socket protocol for requirement 4
@@ -29,8 +32,15 @@ import java.util.stream.Collectors;
 public class BookifyServer {
     private static final int HTTP_PORT = 8080;
     private static final int SOCKET_PORT = 8081;
-    private static final Gson gson = new Gson();
-    
+
+    // Gson with LocalDateTime adapter
+    private static final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(LocalDateTime.class, (JsonSerializer<LocalDateTime>) (src, typeOfSrc, context) ->
+                    new JsonPrimitive(src.toString()))
+            .registerTypeAdapter(LocalDateTime.class, (JsonDeserializer<LocalDateTime>) (json, typeOfT, context) ->
+                    LocalDateTime.parse(json.getAsString()))
+            .create();
+
     private static final UserDAO userDAO = new UserDAO();
     private static final ServiceDAO serviceDAO = new ServiceDAO();
     private static final AppointmentDAO appointmentDAO = new AppointmentDAO();
@@ -50,11 +60,11 @@ public class BookifyServer {
             // Start HTTP Server for web frontend
             startHttpServer();
             System.out.println("✓ HTTP server started on port " + HTTP_PORT);
-            
+
             System.out.println("\n🚀 Bookify Server is running!");
             System.out.println("📱 Web: http://localhost:" + HTTP_PORT);
             System.out.println("🔌 Socket: localhost:" + SOCKET_PORT);
-            
+
         } catch (Exception e) {
             System.err.println("Server error: " + e.getMessage());
             e.printStackTrace();
@@ -83,17 +93,17 @@ public class BookifyServer {
      */
     private static void startHttpServer() throws IOException {
         HttpServer server = HttpServer.create(new InetSocketAddress(HTTP_PORT), 0);
-        
+
         // API Endpoints
         server.createContext("/api/login", BookifyServer::handleLogin);
         server.createContext("/api/register", BookifyServer::handleRegister);
         server.createContext("/api/services", BookifyServer::handleServices);
         server.createContext("/api/appointments", BookifyServer::handleAppointments);
         server.createContext("/api/users", BookifyServer::handleUsers);
-        
+
         // Static file serving for web frontend
         server.createContext("/", BookifyServer::handleStaticFiles);
-        
+
         server.setExecutor(null); // Creates a default executor
         server.start();
     }
@@ -101,6 +111,12 @@ public class BookifyServer {
     // ========== HTTP HANDLERS FOR WEB FRONTEND ==========
 
     private static void handleLogin(HttpExchange exchange) throws IOException {
+        // Handle CORS preflight
+        if ("OPTIONS".equals(exchange.getRequestMethod())) {
+            handleOptions(exchange);
+            return;
+        }
+
         if (!"POST".equals(exchange.getRequestMethod())) {
             sendResponse(exchange, 405, "{\"error\":\"Method not allowed\"}");
             return;
@@ -108,7 +124,7 @@ public class BookifyServer {
 
         String body = new String(exchange.getRequestBody().readAllBytes());
         JsonObject json = gson.fromJson(body, JsonObject.class);
-        
+
         String email = json.get("email").getAsString();
         String password = json.get("password").getAsString();
 
@@ -131,6 +147,12 @@ public class BookifyServer {
     }
 
     private static void handleRegister(HttpExchange exchange) throws IOException {
+        // Handle CORS preflight
+        if ("OPTIONS".equals(exchange.getRequestMethod())) {
+            handleOptions(exchange);
+            return;
+        }
+
         if (!"POST".equals(exchange.getRequestMethod())) {
             sendResponse(exchange, 405, "{\"error\":\"Method not allowed\"}");
             return;
@@ -158,7 +180,7 @@ public class BookifyServer {
             response.addProperty("success", true);
             response.addProperty("userId", userId);
             sendResponse(exchange, 200, gson.toJson(response));
-            
+
         } catch (IllegalArgumentException e) {
             sendResponse(exchange, 400, "{\"success\":false,\"message\":\"" + e.getMessage() + "\"}");
         } catch (SQLException e) {
@@ -167,6 +189,12 @@ public class BookifyServer {
     }
 
     private static void handleServices(HttpExchange exchange) throws IOException {
+        // Handle CORS preflight
+        if ("OPTIONS".equals(exchange.getRequestMethod())) {
+            handleOptions(exchange);
+            return;
+        }
+
         if ("GET".equals(exchange.getRequestMethod())) {
             try {
                 List<Service> services = serviceDAO.findAll();
@@ -179,15 +207,15 @@ public class BookifyServer {
             // Create service (admin only)
             String body = new String(exchange.getRequestBody().readAllBytes());
             JsonObject json = gson.fromJson(body, JsonObject.class);
-            
+
             try {
                 String name = json.get("name").getAsString();
                 int duration = json.get("duration").getAsInt();
                 double price = json.get("price").getAsDouble();
-                
+
                 Service service = new Service(0, name, duration, price);
                 long id = serviceDAO.insert(service);
-                
+
                 JsonObject response = new JsonObject();
                 response.addProperty("success", true);
                 response.addProperty("serviceId", id);
@@ -199,9 +227,15 @@ public class BookifyServer {
     }
 
     private static void handleAppointments(HttpExchange exchange) throws IOException {
+        // Handle CORS preflight
+        if ("OPTIONS".equals(exchange.getRequestMethod())) {
+            handleOptions(exchange);
+            return;
+        }
+
         String path = exchange.getRequestURI().getPath();
         String query = exchange.getRequestURI().getQuery();
-        
+
         if ("GET".equals(exchange.getRequestMethod())) {
             try {
                 List<Appointment> appointments;
@@ -211,28 +245,34 @@ public class BookifyServer {
                 } else {
                     appointments = appointmentDAO.findAll();
                 }
-                sendResponse(exchange, 200, gson.toJson(appointments));
+
+                String json = gson.toJson(appointments);
+                sendResponse(exchange, 200, json);
             } catch (SQLException e) {
+                e.printStackTrace();
                 sendResponse(exchange, 500, "{\"error\":\"Database error\"}");
+            } catch (Exception e) {
+                e.printStackTrace();
+                sendResponse(exchange, 500, "{\"error\":\"Server error\"}");
             }
         } else if ("POST".equals(exchange.getRequestMethod())) {
             String body = new String(exchange.getRequestBody().readAllBytes());
             JsonObject json = gson.fromJson(body, JsonObject.class);
-            
+
             try {
                 long userId = json.get("userId").getAsLong();
                 long serviceId = json.get("serviceId").getAsLong();
                 String dateTimeStr = json.get("dateTime").getAsString();
                 LocalDateTime dateTime = LocalDateTime.parse(dateTimeStr);
-                
+
                 if (appointmentDAO.hasOverlappingAppointment(userId, dateTime)) {
                     sendResponse(exchange, 400, "{\"success\":false,\"message\":\"Overlapping appointment\"}");
                     return;
                 }
-                
+
                 Appointment appointment = new Appointment(0, userId, serviceId, dateTime, "CREATED");
                 long id = appointmentDAO.insert(appointment);
-                
+
                 JsonObject response = new JsonObject();
                 response.addProperty("success", true);
                 response.addProperty("appointmentId", id);
@@ -244,11 +284,11 @@ public class BookifyServer {
             // Update appointment status
             String body = new String(exchange.getRequestBody().readAllBytes());
             JsonObject json = gson.fromJson(body, JsonObject.class);
-            
+
             try {
                 long id = json.get("id").getAsLong();
                 String status = json.get("status").getAsString();
-                
+
                 var aptOpt = appointmentDAO.findById(id);
                 if (aptOpt.isPresent()) {
                     Appointment apt = aptOpt.get();
@@ -265,6 +305,12 @@ public class BookifyServer {
     }
 
     private static void handleUsers(HttpExchange exchange) throws IOException {
+        // Handle CORS preflight
+        if ("OPTIONS".equals(exchange.getRequestMethod())) {
+            handleOptions(exchange);
+            return;
+        }
+
         if ("GET".equals(exchange.getRequestMethod())) {
             try {
                 List<User> users = userDAO.findAll();
@@ -277,13 +323,20 @@ public class BookifyServer {
     }
 
     private static void handleStaticFiles(HttpExchange exchange) throws IOException {
+        // Handle CORS preflight
+        if ("OPTIONS".equals(exchange.getRequestMethod())) {
+            handleOptions(exchange);
+            return;
+        }
+
         String path = exchange.getRequestURI().getPath();
         if (path.equals("/")) path = "/index.html";
-        
+
         File file = new File("web" + path);
         if (file.exists() && !file.isDirectory()) {
             String contentType = getContentType(path);
             exchange.getResponseHeaders().add("Content-Type", contentType);
+            exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
             byte[] content = java.nio.file.Files.readAllBytes(file.toPath());
             exchange.sendResponseHeaders(200, content.length);
             exchange.getResponseBody().write(content);
@@ -304,9 +357,20 @@ public class BookifyServer {
     private static void sendResponse(HttpExchange exchange, int status, String response) throws IOException {
         exchange.getResponseHeaders().add("Content-Type", "application/json");
         exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
+        exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+        exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type, Authorization");
+
         byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
         exchange.sendResponseHeaders(status, bytes.length);
         exchange.getResponseBody().write(bytes);
+        exchange.close();
+    }
+
+    private static void handleOptions(HttpExchange exchange) throws IOException {
+        exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
+        exchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+        exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        exchange.sendResponseHeaders(204, -1); // No content
         exchange.close();
     }
 
@@ -364,10 +428,10 @@ public class BookifyServer {
                 out.println("ERROR|Invalid format");
                 return;
             }
-            
+
             String email = parts[1];
             String password = parts[2];
-            
+
             var userOpt = userDAO.findByEmail(email);
             if (userOpt.isPresent() && userOpt.get().checkPassword(password)) {
                 User user = userOpt.get();
@@ -382,7 +446,7 @@ public class BookifyServer {
                 out.println("ERROR|Invalid format");
                 return;
             }
-            
+
             try {
                 User user = new User(0, parts[1], parts[2], parts[3], Role.CLIENT);
                 long id = userDAO.insert(user);
@@ -405,17 +469,17 @@ public class BookifyServer {
                 out.println("ERROR|Invalid format");
                 return;
             }
-            
+
             try {
                 long userId = Long.parseLong(parts[1]);
                 long serviceId = Long.parseLong(parts[2]);
                 LocalDateTime dateTime = LocalDateTime.parse(parts[3]);
-                
+
                 if (appointmentDAO.hasOverlappingAppointment(userId, dateTime)) {
                     out.println("ERROR|Overlapping appointment");
                     return;
                 }
-                
+
                 Appointment apt = new Appointment(0, userId, serviceId, dateTime, "CREATED");
                 long id = appointmentDAO.insert(apt);
                 out.println("SUCCESS|" + id);
@@ -436,7 +500,7 @@ public class BookifyServer {
         private void handleSocketUpdateStatus(String[] parts) throws SQLException {
             long id = Long.parseLong(parts[1]);
             String status = parts[2];
-            
+
             var aptOpt = appointmentDAO.findById(id);
             if (aptOpt.isPresent()) {
                 Appointment apt = aptOpt.get();
