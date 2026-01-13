@@ -1,9 +1,9 @@
-# Bookify Final Project - Complete Implementation
+# Bookify 
 
-## 🎯 Project Overview
+##  Project Overview
 
 Bookify is a complete booking management system featuring:
-- **Web Frontend** (Your existing HTML/CSS/JS interface)
+- **Web Frontend** 
 - **Java Backend** with multi-threaded server
 - **PostgreSQL Database** with role-based access
 - **38 Unit Tests** covering all models
@@ -11,99 +11,8 @@ Bookify is a complete booking management system featuring:
 
 ---
 
-## ✅ Requirements Fulfillment (10/10 Points)
 
-### Requirement 1: Presentation (2 points) ✅
-Project is complete and ready for class presentation.
-
-### Requirement 2: Unit Tests (2 points) ✅  
-**Location:** `src/test/java/ro/bookify/model/`
-- 23 constructor tests across User, Service, Appointment
-- 25 functionality tests for validation and business logic
-- **Total: 48 comprehensive tests**
-- Run: `mvn test`
-
-### Requirement 3: Multi-threading (1 point) ✅
-**Location:** `BookifyServer.java` lines 43-55
-- Socket server accepts multiple connections
-- Each client handled in separate thread
-- Thread-safe database operations
-
-```java
-while (true) {
-    Socket clientSocket = serverSocket.accept();
-    Thread clientThread = new Thread(new SocketClientHandler(clientSocket));
-    clientThread.start(); // New thread per client
-}
-```
-
-### Requirement 4: Socket Communication (1 point) ✅
-**Location:** `BookifyServer.java` SocketClientHandler class
-- TCP/IP socket server on port 8081
-- Protocol: `ACTION|param1|param2|...`
-- Responses: `SUCCESS|data` or `ERROR|message`
-- Commands: LOGIN, REGISTER, LIST_SERVICES, CREATE_APPOINTMENT, etc.
-
-### Requirement 5: Database Setup (Mandatory) ✅
-**Location:** `database_setup.sql` + `DatabaseManager.java`
-- PostgreSQL database with 3 tables
-- Proper foreign key relationships
-- Check constraints for data integrity
-
-### Requirement 6: Query Data (1 point) ✅
-**Location:** All DAO classes (`UserDAO`, `ServiceDAO`, `AppointmentDAO`)
-- `findAll()` - Query all records
-- `findById()` - Query specific record
-- `findByEmail()`, `findByUserId()`, etc. - Custom queries
-- Data displayed via web interface
-
-### Requirement 7: Insert/Update Data (1 point) ✅
-**Location:** All DAO classes
-- `insert()` - Create new records (Users, Services, Appointments)
-- `update()` - Modify existing records (status changes, etc.)
-- Used by web frontend for registration, booking, updates
-
-### Requirement 8: User Roles (1 point) ✅
-**Location:** `database_setup.sql` + Role-based logic in server
-- Database roles: `db_admin`, `db_staff`, `db_client`
-- Application roles: ADMIN, STAFF, CLIENT
-- Different permissions per role
-
-### Requirement 9: Input Validation (1 point) ✅
-**Location:** All model constructors + web frontend
-- Email format validation (regex)
-- Password strength (min 6 characters)
-- Date/time validation (no past appointments)
-- Numeric ranges (price 1-10000, duration 1-600)
-- All validated before database insertion
-
-### Requirement 10: Multiple Scenes (4 points) ✅
-**Your Web Frontend = 4 Distinct Scenes:**
-
-1. **Landing Page** (`web/index.html`)
-   - Public homepage with service showcase
-   - Navigation to login/signup
-
-2. **Login Scene** (`web/login.html`)
-   - User authentication
-   - Role-based routing
-   - Password reset functionality
-
-3. **Registration Scene** (`web/signup.html`)
-   - New user registration
-   - Input validation
-   - Account creation
-
-4. **Dashboard (Role-Based)**
-   - Admin: Manage users, services, view reports
-   - Staff: View/update appointments
-   - Client: Book appointments, view bookings
-
-Each scene provides distinct behavior for different user types!
-
----
-
-## 🏗️ Architecture
+##  Architecture
 
 ```
 ┌──────────────────────┐
@@ -130,11 +39,11 @@ Each scene provides distinct behavior for different user types!
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 bookify-final/
-├── web/                              # Your web frontend
+├── web/                              # Web frontend
 │   ├── index.html                    # Landing page (Scene 1)
 │   ├── login.html                    # Login (Scene 2)
 │   ├── signup.html                   # Registration (Scene 3)
@@ -149,7 +58,7 @@ bookify-final/
 │   │   └── Role.java                 # ADMIN, STAFF, CLIENT
 │   │
 │   ├── database/                     # Data Access Layer
-│   │   ├── DatabaseManager.java     # DB connection & setup
+│   │   ├── DatabaseManager.java      # DB connection & setup
 │   │   ├── UserDAO.java              # User CRUD operations
 │   │   ├── ServiceDAO.java           # Service CRUD operations
 │   │   └── AppointmentDAO.java       # Appointment CRUD operations
@@ -169,7 +78,7 @@ bookify-final/
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### 1. Database Setup (2 minutes)
 
@@ -215,7 +124,7 @@ Open browser: **http://localhost:8080**
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ### Run All Unit Tests
 ```bash
@@ -240,7 +149,7 @@ LIST_SERVICES
 
 ---
 
-## 👥 Demo Accounts
+##  Demo Accounts
 
 The system creates default users on first run:
 
@@ -252,7 +161,7 @@ Client: client@bookify.ro / password123
 
 ---
 
-## 🌐 Web Frontend Integration
+##  Web Frontend Integration
 
 Your existing web files work with the backend via HTTP API:
 
@@ -297,7 +206,7 @@ Your existing web files work with the backend via HTTP API:
 
 ---
 
-## 📊 Database Schema
+##  Database Schema
 
 ```sql
 CREATE TABLE users (
@@ -326,17 +235,17 @@ CREATE TABLE appointments (
 
 ---
 
-## 🔒 Security Features
+##  Security Features
 
-- ✅ BCrypt password hashing
-- ✅ SQL injection prevention (PreparedStatements)
-- ✅ Input validation on all fields
-- ✅ Role-based access control
-- ✅ CORS enabled for web frontend
+-  BCrypt password hashing
+-  SQL injection prevention (PreparedStatements)
+-  Input validation on all fields
+-  Role-based access control
+-  CORS enabled for web frontend
 
 ---
 
-## 🎓 Key Design Patterns
+##  Key Design Patterns
 
 1. **DAO Pattern** - Separation of data access logic
 2. **Multi-threading** - Concurrent client handling
@@ -346,67 +255,3 @@ CREATE TABLE appointments (
 
 ---
 
-## 📝 Presentation Tips
-
-### Demo Flow:
-1. **Show Web Frontend** - Navigate through all 4 pages
-2. **Create Account** - Register new user (shows validation)
-3. **Login** - Authenticate and show role-based access
-4. **Book Appointment** - Create appointment (checks overlaps)
-5. **Run Tests** - `mvn test` shows all 48 tests pass
-6. **Show Socket** - Telnet demo of socket protocol
-7. **Database** - Show PostgreSQL tables with data
-
-### Highlight Features:
-- ✅ Beautiful web UI (your existing frontend)
-- ✅ 48 comprehensive unit tests
-- ✅ Multi-threaded for concurrent users
-- ✅ Both HTTP and Socket protocols
-- ✅ Full database integration with roles
-- ✅ Input validation everywhere
-
----
-
-## 🐛 Troubleshooting
-
-### Port Already in Use
-Change ports in `BookifyServer.java`:
-```java
-private static final int HTTP_PORT = 8082;  // Change this
-private static final int SOCKET_PORT = 8083; // And this
-```
-
-### Database Connection Failed
-Check PostgreSQL is running:
-```bash
-sudo systemctl status postgresql
-sudo systemctl start postgresql
-```
-
-### Tests Fail
-Ensure BCrypt dependency is in `pom.xml`:
-```xml
-<dependency>
-    <groupId>org.mindrot</groupId>
-    <artifactId>jbcrypt</artifactId>
-    <version>0.4</version>
-</dependency>
-```
-
----
-
-## 🎉 Project is 100% Complete!
-
-All 10 requirements fulfilled:
-- ✅ Presentation ready
-- ✅ 48 unit tests
-- ✅ Multi-threading
-- ✅ Socket communication
-- ✅ Database setup
-- ✅ Query operations
-- ✅ Insert/Update operations
-- ✅ User roles
-- ✅ Input validation
-- ✅ 4 distinct web scenes
-
-Good luck with your presentation! 🚀
